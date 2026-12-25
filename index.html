@@ -83,6 +83,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      pointer-events: auto;
+      visibility: visible;
     }
 
     /* Subtle festive corner trim */
@@ -582,6 +584,18 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 26px 24px 20px;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .card-flipper.is-open .card-front {
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .card-flipper.is-open .card-back {
+      pointer-events: auto;
+      visibility: visible;
     }
 
     .inside-border {
@@ -969,6 +983,8 @@
 
       // ---------- DOM REFS ----------
       const cardFlipper = document.getElementById("cardFlipper");
+      const frontFace = document.querySelector(".card-front");
+      const backFace = document.querySelector(".card-back");
       const scene = document.getElementById("scene");
       const skyCanvas = document.getElementById("skyCanvas");
       const confettiCanvas = document.getElementById("confettiCanvas");
@@ -984,6 +1000,9 @@
       const openCardBtn = document.getElementById("openCardBtn");
       const closeCardBtn = document.getElementById("closeCardBtn");
       const moon = document.getElementById("moon");
+
+      // Keep hidden face inert for keyboard/screen-reader safety
+      backFace.inert = true;
 
       // ---------- WEB AUDIO API (WHISTLE + TINY BARK) ----------
       let audioCtx = null;
@@ -1324,10 +1343,14 @@
 
       openCardBtn.addEventListener("click", () => {
         cardFlipper.classList.add("is-open");
+        frontFace.inert = true;
+        backFace.inert = false;
       });
 
       closeCardBtn.addEventListener("click", () => {
         cardFlipper.classList.remove("is-open");
+        backFace.inert = true;
+        frontFace.inert = false;
       });
 
       window.addEventListener("resize", resizeCanvases);
